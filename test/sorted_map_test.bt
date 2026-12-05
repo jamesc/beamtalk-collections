@@ -56,6 +56,14 @@ TestCase subclass: SortedMapTest
     self assert: m keys equals: #(1, 3)
     self assert: (m at: 3) equals: "c"
 
+  testWithAllRejectsMalformedPairs =>
+    self should: [
+      SortedMap withAll: #(#(1, "a", "extra"))
+    ] raise: #pattern_mismatch
+    self should: [
+      SortedMap withAll: #((Tuple withAll: #(1)))
+    ] raise: #pattern_mismatch
+
   testWithAllFromSortedMap =>
     m := SortedMap withAll: self sample
     self assert: m keys equals: #(1, 3, 5)

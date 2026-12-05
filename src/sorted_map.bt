@@ -134,8 +134,11 @@ typed Collection(V) subclass: SortedMap(K, V)
         source
           inject: target
           into: [:acc :pair |
-            #[k, v] := pair
-            acc at: k put: v
+            pair match: [
+              #(k, v) -> (acc at: k put: v);
+              #[k, v] -> (acc at: k put: v);
+              {k, v} -> (acc at: k put: v)
+            ]
           ]
       ]
 
