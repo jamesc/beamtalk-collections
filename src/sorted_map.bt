@@ -131,12 +131,9 @@ typed Collection(V) subclass: SortedMap(K, V)
         ]
       ]
       ifFalse: [
-        source
-          inject: target
-          into: [:acc :pair |
-            #[k, v] := pair
-            acc at: k put: v
-          ]
+        source inject: target into: [:acc :pair |
+          acc at: (pair at: 1) put: (pair at: 2)
+        ]
       ]
 
   /// The comparator block actually in force. A `nil` in the `comparator`
