@@ -459,9 +459,10 @@ typed Collection(E) subclass: PriorityQueue(E)
   /// Tuple, List or Boolean element does not understand, and the elements
   /// here are only ever ordered by the queue's own comparator. Sorting alone
   /// is not enough, though: term order ranks `1` and `1.0` — equal in value,
-  /// distinct under `=:=` — as ties, so they keep whatever order they arrived
-  /// in. `#(1, 1.0)` and `#(1.0, 1)` therefore sort to
-  /// themselves, and the same holds nested (`{1}` versus `{1.0}`). When the
+  /// distinct under `=:=` — as ties, and the order of ties is not specified,
+  /// so they can keep whatever order they arrived in: `#(1, 1.0)` and
+  /// `#(1.0, 1)` sort to themselves on current OTP, and the same holds nested
+  /// (`{1}` versus `{1.0}`). When the
   /// sorted lists differ, the check falls back to counting each element's
   /// occurrences under `=:=`, which is exact at any depth. That fallback is
   /// O(n²), and runs only for queues whose sorted forms disagree — either
