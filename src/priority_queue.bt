@@ -453,11 +453,14 @@ typed Collection(E) subclass: PriorityQueue(E)
   /// shape, so comparing `asSortedList` would have smuggled the representation
   /// dependence straight back in.
   ///
-  /// The multiset check sorts both element lists and compares them, which
-  /// settles it in O(n log n) for almost every pair. Sorting alone is not
-  /// enough, though: `List>>sort` orders numbers arithmetically and is stable,
-  /// so `1` and `1.0` — equal in value, distinct under `=:=` — keep whatever
-  /// order they arrived in. `#(1, 1.0)` and `#(1.0, 1)` therefore sort to
+  /// The multiset check sorts both element lists in Erlang term order and
+  /// compares them, which settles it in O(n log n) for almost every pair.
+  /// Term order, not `List>>sort`: the default `sort` sends `<`, which a
+  /// Tuple, List or Boolean element does not understand, and the elements
+  /// here are only ever ordered by the queue's own comparator. Sorting alone
+  /// is not enough, though: term order ranks `1` and `1.0` — equal in value,
+  /// distinct under `=:=` — as ties, so they keep whatever order they arrived
+  /// in. `#(1, 1.0)` and `#(1.0, 1)` therefore sort to
   /// themselves, and the same holds nested (`{1}` versus `{1.0}`). When the
   /// sorted lists differ, the check falls back to counting each element's
   /// occurrences under `=:=`, which is exact at any depth. That fallback is
@@ -480,8 +483,8 @@ typed Collection(E) subclass: PriorityQueue(E)
     (other isKindOf: PriorityQueue) ifFalse: [^false]
     (self.ordering =:= other ordering) ifFalse: [^false]
     (self.count =:= other size) ifFalse: [^false]
-    mine := self asList sort
-    theirs := other asList sort
+    mine := (Erlang lists) sort: self asList
+    theirs := (Erlang lists) sort: other asList
     (mine =:= theirs) or: [self elements: mine matchElements: theirs]
 
   // === Internals ===
