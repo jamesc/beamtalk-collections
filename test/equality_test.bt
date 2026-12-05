@@ -148,15 +148,15 @@ TestCase subclass: EqualityTest
     self deny: (a asSortedList =:= b asSortedList)
     self assert: (a equals: b)
 
-  // `List>>sort` orders numbers arithmetically and is stable, so `1` and `1.0`
-  // — equal in value, distinct under `=:=` — keep whatever order they arrived
-  // in: `#(1, 1.0) sort` is `#(1, 1.0)` and `#(1.0, 1) sort` is `#(1.0, 1)`.
-  // Sorting alone therefore does not canonicalise these; `equals:` falls back
-  // to counting occurrences under `=:=`.
+  // Erlang term order (`lists:sort/1`, which `equals:` sorts by) ranks `1` and
+  // `1.0` — equal in value, distinct under `=:=` — as ties, and on current OTP
+  // they keep whatever order they arrived in: `#(1, 1.0)` and `#(1.0, 1)` sort
+  // to themselves. Sorting alone therefore does not canonicalise these; `equals:`
+  // falls back to counting occurrences under `=:=`.
   testPriorityQueueMixedNumericTypesAreOneMultiset =>
     a := PriorityQueue withAll: #(1, 1.0)
     b := PriorityQueue withAll: #(1.0, 1)
-    self deny: (a asList sort =:= b asList sort)
+    self deny: (((Erlang lists) sort: a asList) =:= ((Erlang lists) sort: b asList))
     self assert: (a equals: b)
     self assert: (b equals: a)
 
@@ -167,12 +167,12 @@ TestCase subclass: EqualityTest
     byFirst := [:a :b | (a at: 1) <= (b at: 1)]
     a := (PriorityQueue sortedBy: byFirst) addAll: #((Tuple withAll: #(1)), (Tuple withAll: #(1.0)))
     b := (PriorityQueue sortedBy: byFirst) addAll: #((Tuple withAll: #(1.0)), (Tuple withAll: #(1)))
-    self deny: (a asList sort =:= b asList sort)
+    self deny: (((Erlang lists) sort: a asList) =:= ((Erlang lists) sort: b asList))
     self assert: (a equals: b)
     self assert: (b equals: a)
 
   // The fallback must stay exact, not merely lenient: these are genuinely
-  // different multisets that the arithmetic sort cannot tell apart by value.
+  // different multisets that term-order sorting cannot tell apart by value.
   testPriorityQueueMixedNumericMultisetsStillDiffer =>
     self deny: ((PriorityQueue withAll: #(1, 1)) equals: (PriorityQueue withAll: #(1, 1.0)))
     self deny: ((PriorityQueue withAll: #(1)) equals: (PriorityQueue withAll: #(1.0)))
@@ -181,9 +181,10 @@ TestCase subclass: EqualityTest
   // The class's headline use case: a custom comparator over priority-tagged
   // entries whose elements have no natural ordering of their own. `Tuple` has
   // no `<=` method — `respondsTo: #<=` is false — yet `equals:` still works,
-  // because `List>>sort` compiles to `lists:sort/1`, which uses Erlang's total
-  // term order rather than dispatching `<=` as a message. So `equals:` imposes
-  // no ordering requirement on elements beyond what `add:` already needs.
+  // because it sorts with `lists:sort/1`, which uses Erlang's total term order
+  // rather than dispatching `<` as a message (the default `List>>sort` does
+  // dispatch `<`, and raises on Tuples). So `equals:` imposes no ordering
+  // requirement on elements beyond what `add:` already needs.
   testPriorityQueueCustomComparatorOverUnorderedElements =>
     byCost := [:a :b | (a at: 1) <= (b at: 1)]
     low := Tuple withAll: #(1, #a)
