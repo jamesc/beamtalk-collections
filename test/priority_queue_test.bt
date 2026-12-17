@@ -110,9 +110,7 @@ TestCase subclass: PriorityQueueTest
     self assert: (rest add: 100) peek equals: 100
 
   testComparatorOnStringLengths =>
-    q := (PriorityQueue sortedBy: [:a :b |
-      a size <= b size
-    ]) addAll: #("mmmm", "z", "ccc", "yy")
+    q := (PriorityQueue sortedBy: [:a :b | a size <= b size]) addAll: #("mmmm", "z", "ccc", "yy")
     self assert: q peek equals: "z"
     self assert: q asSortedList equals: #("z", "yy", "ccc", "mmmm")
 
@@ -122,9 +120,7 @@ TestCase subclass: PriorityQueueTest
 
   testOrderingTokens =>
     self assert: PriorityQueue new ordering equals: #natural
-    self assert: (PriorityQueue sortedBy: [:a :b |
-      a >= b
-    ] labelled: #desc) ordering equals: #desc
+    self assert: (PriorityQueue sortedBy: [:a :b | a >= b] labelled: #desc) ordering equals: #desc
 
   // === merge: ===
   testMergeCombinesBothQueues =>
@@ -178,9 +174,7 @@ TestCase subclass: PriorityQueueTest
   // comparator and splice its subtree in whole — `peek` still answers
   // correctly while a full drain comes out unsorted. Rejected at construction.
   testNaturalIsReservedAsALabel =>
-    self should: [
-      PriorityQueue sortedBy: [:x :y | x >= y] labelled: #natural
-    ] raise: #user_error
+    self should: [PriorityQueue sortedBy: [:x :y | x >= y] labelled: #natural] raise: #user_error
 
   testOtherSymbolsAreStillUsableAsLabels =>
     a := (PriorityQueue sortedBy: [:x :y | x >= y] labelled: #natural2) add: 1
@@ -339,9 +333,7 @@ TestCase subclass: PriorityQueueTest
     self assert: chained asSortedList equals: #(8, 4)
 
   testExplicitLabelSurvivesRebuild =>
-    labelled := (PriorityQueue sortedBy: [:a :b |
-      a >= b
-    ] labelled: #desc) addAll: #(1, 4, 2)
+    labelled := (PriorityQueue sortedBy: [:a :b | a >= b] labelled: #desc) addAll: #(1, 4, 2)
     self assert: (labelled collect: [:x | x + 0]) ordering equals: #desc
     self assert: (labelled select: [:x | x > 1]) ordering equals: #desc
     // A separately built queue sharing the label still merges with the rebuild.
@@ -385,7 +377,11 @@ TestCase subclass: PriorityQueueTest
     // The documented Dijkstra pattern: push a duplicate at the lower priority
     // and skip the stale one on the way out. Entries are {cost, node} pairs.
     byCost := [:a :b | (a at: 1) <= (b at: 1)]
-    q := (PriorityQueue sortedBy: byCost) addAll: #((Tuple withAll: #(10, #b)), (Tuple withAll: #(4, #b)), (Tuple withAll: #(7, #c)))
+    q := (PriorityQueue sortedBy: byCost) addAll: #(
+      (Tuple withAll: #(10, #b)),
+      (Tuple withAll: #(4, #b)),
+      (Tuple withAll: #(7, #c))
+    )
     best := #{#b => 4, #c => 7}
 
     // Pop with the documented `peek` + `removeMin` pairing: the cheapest

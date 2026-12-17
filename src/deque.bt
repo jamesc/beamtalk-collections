@@ -83,10 +83,7 @@ typed Collection(E) subclass: Deque(E)
   /// ((Deque withAll: #(2, 3)) addFirst: 1) asList    // => #(1, 2, 3)
   /// ```
   addFirst: element :: E -> Deque(E) =>
-    self
-      rebalancedFront: (self.front addFirst: element)
-      rear: self.rear
-      count: self.count + 1
+    self rebalancedFront: (self.front addFirst: element) rear: self.rear count: self.count + 1
 
   /// Return a new Deque with `element` added at the back.
   ///
@@ -98,10 +95,7 @@ typed Collection(E) subclass: Deque(E)
   /// ((Deque withAll: #(1, 2)) addLast: 3) asList    // => #(1, 2, 3)
   /// ```
   addLast: element :: E -> Deque(E) =>
-    self
-      rebalancedFront: self.front
-      rear: (self.rear addFirst: element)
-      count: self.count + 1
+    self rebalancedFront: self.front rear: (self.rear addFirst: element) count: self.count + 1
 
   /// Remove the front element, answering just the remaining Deque.
   ///
@@ -118,9 +112,7 @@ typed Collection(E) subclass: Deque(E)
   /// ```
   removeFirst -> Deque(E) =>
     @expect type
-    self isEmpty ifTrue: [
-      (Erlang beamtalk_collection) raiseEmpty: #Deque selector: #removeFirst
-    ]
+    self isEmpty ifTrue: [(Erlang beamtalk_collection) raiseEmpty: #Deque selector: #removeFirst]
     self droppedFront
 
   /// Remove the front element, answering just the remaining Deque, or evaluate
@@ -152,9 +144,7 @@ typed Collection(E) subclass: Deque(E)
   /// ```
   removeLast -> Deque(E) =>
     @expect type
-    self isEmpty ifTrue: [
-      (Erlang beamtalk_collection) raiseEmpty: #Deque selector: #removeLast
-    ]
+    self isEmpty ifTrue: [(Erlang beamtalk_collection) raiseEmpty: #Deque selector: #removeLast]
     self droppedRear
 
   /// Remove the back element, answering just the remaining Deque, or evaluate
@@ -182,9 +172,7 @@ typed Collection(E) subclass: Deque(E)
   /// ```
   first -> E =>
     @expect type
-    self isEmpty ifTrue: [
-      (Erlang beamtalk_collection) raiseEmpty: #Deque selector: #first
-    ]
+    self isEmpty ifTrue: [(Erlang beamtalk_collection) raiseEmpty: #Deque selector: #first]
     self peekFront
 
   /// Return the front element without removing it, or evaluate `emptyBlock`
@@ -212,9 +200,7 @@ typed Collection(E) subclass: Deque(E)
   /// ```
   last -> E =>
     @expect type
-    self isEmpty ifTrue: [
-      (Erlang beamtalk_collection) raiseEmpty: #Deque selector: #last
-    ]
+    self isEmpty ifTrue: [(Erlang beamtalk_collection) raiseEmpty: #Deque selector: #last]
     self peekRear
 
   /// Return the back element without removing it, or evaluate `emptyBlock`
@@ -346,34 +332,18 @@ typed Collection(E) subclass: Deque(E)
     self.front isEmpty
       ifTrue: [
         // Invariant: an empty front means rear holds at most one element.
-        self
-          rebalancedFront: #()
-          rear: (self.rear take: self.rear size - 1)
-          count: self.count - 1
+        self rebalancedFront: #() rear: (self.rear take: self.rear size - 1) count: self.count - 1
       ]
-      ifFalse: [
-        self
-          rebalancedFront: self.front rest
-          rear: self.rear
-          count: self.count - 1
-      ]
+      ifFalse: [self rebalancedFront: self.front rest rear: self.rear count: self.count - 1]
 
   /// The Deque without its back element, assuming it is non-empty.
   internal droppedRear -> Deque(E) =>
     self.rear isEmpty
       ifTrue: [
         // Invariant: an empty rear means front holds at most one element.
-        self
-          rebalancedFront: (self.front take: self.front size - 1)
-          rear: #()
-          count: self.count - 1
+        self rebalancedFront: (self.front take: self.front size - 1) rear: #() count: self.count - 1
       ]
-      ifFalse: [
-        self
-          rebalancedFront: self.front
-          rear: self.rear rest
-          count: self.count - 1
-      ]
+      ifFalse: [self rebalancedFront: self.front rear: self.rear rest count: self.count - 1]
 
   /// Build a Deque from `f`/`r`/`n`, restoring the balance invariant: whenever
   /// one List is empty the other holds at most one element. Called by every
@@ -387,9 +357,8 @@ typed Collection(E) subclass: Deque(E)
   /// Lists — the O(n) rebalance step of the banker's deque.
   internal splitAll: elements :: List(E) count: n :: Integer -> Deque(E) =>
     half := n div: 2
-    Deque
-      new: #{
-        #front => (elements take: half),
-        #rear => (elements drop: half) reversed,
-        #count => n
-      }
+    Deque new: #{
+      #front => (elements take: half),
+      #rear => (elements drop: half) reversed,
+      #count => n
+    }

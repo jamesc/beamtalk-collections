@@ -327,19 +327,17 @@ TestCase subclass: DequeTest
   // Repeatedly `first` + `removeFirst` until empty, answering the elements in
   // the order they came out.
   drainFront: deque :: Deque -> List =>
-    deque isEmpty ifTrue: [
-      #()
-    ] ifFalse: [(self drainFront: deque removeFirst) addFirst: deque first]
+    deque isEmpty
+      ifTrue: [#()]
+      ifFalse: [(self drainFront: deque removeFirst) addFirst: deque first]
 
   // Repeatedly `last` + `removeLast` until empty, answering the elements in
   // the order they came out.
   drainRear: deque :: Deque -> List =>
-    deque isEmpty ifTrue: [
-      #()
-    ] ifFalse: [(self drainRear: deque removeLast) addFirst: deque last]
+    deque isEmpty ifTrue: [#()] ifFalse: [(self drainRear: deque removeLast) addFirst: deque last]
 
   // The size of the deque before each `removeFirst`, front to back.
   drainFrontSizes: deque :: Deque -> List =>
-    deque isEmpty ifTrue: [
-      #()
-    ] ifFalse: [(self drainFrontSizes: deque removeFirst) addFirst: deque size]
+    deque isEmpty
+      ifTrue: [#()]
+      ifFalse: [(self drainFrontSizes: deque removeFirst) addFirst: deque size]
