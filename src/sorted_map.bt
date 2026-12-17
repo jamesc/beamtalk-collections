@@ -99,7 +99,6 @@ typed Collection(V) subclass: SortedMap(K, V)
   /// drop-in species constructor. That is safe because every inherited
   /// method that rebuilds through `self species withAll:` (`collect:`,
   /// `select:`, both `parallelCollect:` variants) is overridden below.
-  @expect type
   class withAll: source :: Collection -> SortedMap(K, V) =>
     self fill: SortedMap new from: source
 
