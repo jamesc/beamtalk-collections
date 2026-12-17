@@ -103,7 +103,8 @@ typed Collection(E) subclass: SortedSet(E)
   /// (SortedSet sortedBy: [:a :b | a >= b] withAll: #(1, 3)) asList   // => #(3, 1)
   /// ```
   @expect type
-  class sortedBy: comparator :: Block(E, E, Boolean) withAll: elements :: Collection -> SortedSet(E) =>
+  class sortedBy: comparator :: Block(E, E, Boolean)
+      withAll: elements :: Collection -> SortedSet(E) =>
     empty := self sortedBy: comparator
     elements inject: empty into: [:acc :each | acc add: each]
 
@@ -192,11 +193,7 @@ typed Collection(E) subclass: SortedSet(E)
   /// ((SortedSet new add: 1) add: 1) size   // => 1
   /// ```
   add: element :: E -> SortedSet(E) =>
-    self
-      withRoot: (self tree
-        insert: element
-        val: true
-        using: self comparator)
+    self withRoot: (self tree insert: element val: true using: self comparator)
 
   /// Set with `element` removed; unchanged when it is absent.
   ///
@@ -230,9 +227,7 @@ typed Collection(E) subclass: SortedSet(E)
   /// ```
   min -> E =>
     @expect type
-    self isEmpty ifTrue: [
-      (Erlang beamtalk_collection) raiseEmpty: #SortedSet selector: #min
-    ]
+    self isEmpty ifTrue: [(Erlang beamtalk_collection) raiseEmpty: #SortedSet selector: #min]
     self tree minNode key
 
   /// Largest element. Raises `#empty_collection` when the set is empty.
@@ -243,9 +238,7 @@ typed Collection(E) subclass: SortedSet(E)
   /// ```
   max -> E =>
     @expect type
-    self isEmpty ifTrue: [
-      (Erlang beamtalk_collection) raiseEmpty: #SortedSet selector: #max
-    ]
+    self isEmpty ifTrue: [(Erlang beamtalk_collection) raiseEmpty: #SortedSet selector: #max]
     self tree maxNode key
 
   /// Smallest element — the first one `do:` visits. Alias of `min`.
@@ -339,10 +332,7 @@ typed Collection(E) subclass: SortedSet(E)
   /// (SortedSet withAll: #(5)) floor: 1 ifAbsent: [#none]   // => #none
   /// ```
   floor: element :: E ifAbsent: absentBlock :: Block(Object) -> E | Object =>
-    found := self tree
-      floorNodeFor: element
-      using: self comparator
-      best: nil
+    found := self tree floorNodeFor: element using: self comparator best: nil
     found isNil ifTrue: [absentBlock value] ifFalse: [found key]
 
   /// Least element that sorts at or after `element`. Raises `#not_found`
@@ -372,10 +362,7 @@ typed Collection(E) subclass: SortedSet(E)
   /// (SortedSet withAll: #(1)) ceiling: 5 ifAbsent: [#none]   // => #none
   /// ```
   ceiling: element :: E ifAbsent: absentBlock :: Block(Object) -> E | Object =>
-    found := self tree
-      ceilingNodeFor: element
-      using: self comparator
-      best: nil
+    found := self tree ceilingNodeFor: element using: self comparator best: nil
     found isNil ifTrue: [absentBlock value] ifFalse: [found key]
 
   // === Range scans ===
@@ -438,9 +425,9 @@ typed Collection(E) subclass: SortedSet(E)
   /// ```
   intersection: other :: SortedSet(E) -> SortedSet(E) =>
     self assertSameOrderingAs: other
-    self inject: (self withRoot: nil) into: [:acc :each |
-      (other includes: each) ifTrue: [acc add: each] ifFalse: [acc]
-    ]
+    self
+      inject: (self withRoot: nil)
+      into: [:acc :each | (other includes: each) ifTrue: [acc add: each] ifFalse: [acc]]
 
   /// Set holding the elements of the receiver that are not in `other`.
   ///
@@ -453,9 +440,9 @@ typed Collection(E) subclass: SortedSet(E)
   /// ```
   difference: other :: SortedSet(E) -> SortedSet(E) =>
     self assertSameOrderingAs: other
-    self inject: (self withRoot: nil) into: [:acc :each |
-      (other includes: each) ifTrue: [acc] ifFalse: [acc add: each]
-    ]
+    self
+      inject: (self withRoot: nil)
+      into: [:acc :each | (other includes: each) ifTrue: [acc] ifFalse: [acc add: each]]
 
   // === Derived collections ===
 
@@ -498,9 +485,9 @@ typed Collection(E) subclass: SortedSet(E)
   /// ```
   select: block :: Block(E, Boolean) -> SortedSet(E) =>
     empty := self withRoot: nil
-    self inject: empty into: [:acc :each |
-      (block value: each) ifTrue: [acc add: each] ifFalse: [acc]
-    ]
+    self
+      inject: empty
+      into: [:acc :each | (block value: each) ifTrue: [acc add: each] ifFalse: [acc]]
 
   // === Conversions ===
 

@@ -111,7 +111,8 @@ typed Collection(V) subclass: SortedMap(K, V)
   /// (SortedMap sortedBy: [:a :b | a >= b] withAll: #{#a => 1, #b => 2}) keys
   ///   // => #(#b, #a)
   /// ```
-  class sortedBy: comparator :: Block(K, K, Boolean) withAll: source :: Collection -> SortedMap(K, V) =>
+  class sortedBy: comparator :: Block(K, K, Boolean)
+      withAll: source :: Collection -> SortedMap(K, V) =>
     self fill: (self sortedBy: comparator) from: source
 
   /// Insert every pair of `source` into `target`, accepting either a
@@ -125,11 +126,7 @@ typed Collection(V) subclass: SortedMap(K, V)
   @expect type
   class fill: target :: SortedMap(K, V) from: source :: Collection -> SortedMap(K, V) =>
     (source respondsTo: #keysAndValuesDo:)
-      ifTrue: [
-        source keys inject: target into: [:acc :k |
-          acc at: k put: (source at: k)
-        ]
-      ]
+      ifTrue: [source keys inject: target into: [:acc :k | acc at: k put: (source at: k)]]
       ifFalse: [
         source
           inject: target
@@ -220,11 +217,7 @@ typed Collection(V) subclass: SortedMap(K, V)
     self
       at: key
       ifAbsent: [
-        Exception
-          signalKind: #key_error
-          class: #SortedMap
-          selector: #at:
-          hint: "key not found"
+        Exception signalKind: #key_error class: #SortedMap selector: #at: hint: "key not found"
       ]
 
   /// Value stored under `key`, or the result of `absentBlock` when absent.
@@ -234,10 +227,7 @@ typed Collection(V) subclass: SortedMap(K, V)
   /// SortedMap new at: 1 ifAbsent: [#missing]   // => #missing
   /// ```
   at: key :: K ifAbsent: absentBlock :: Block(Object) -> V | Object =>
-    self tree
-      at: key
-      using: self comparator
-      ifAbsent: absentBlock
+    self tree at: key using: self comparator ifAbsent: absentBlock
 
   /// Test whether `key` is present, comparing with the map's comparator.
   ///
@@ -258,11 +248,7 @@ typed Collection(V) subclass: SortedMap(K, V)
   /// ((SortedMap new at: 1 put: "a") at: 1 put: "z") at: 1   // => "z"
   /// ```
   at: key :: K put: value :: V -> SortedMap(K, V) =>
-    self
-      withRoot: (self tree
-        insert: key
-        val: value
-        using: self comparator)
+    self withRoot: (self tree insert: key val: value using: self comparator)
 
   /// Map with `key` removed; unchanged when the key is absent.
   ///
@@ -328,9 +314,9 @@ typed Collection(V) subclass: SortedMap(K, V)
   /// ```
   collect: block :: Block(V, R) -> SortedMap(K, R) =>
     source := self
-    self keys inject: (self withRoot: nil) into: [:acc :k |
-      acc at: k put: (block value: (source at: k))
-    ]
+    self keys
+      inject: (self withRoot: nil)
+      into: [:acc :k | acc at: k put: (block value: (source at: k))]
 
   /// Like `collect:`, but evaluates `block` for every value concurrently,
   /// keeping the keys and the ordering.
@@ -357,7 +343,8 @@ typed Collection(V) subclass: SortedMap(K, V)
   /// ((SortedMap withAll: #{#a => 1, #b => 2}) parallelCollect: [:v | v * 10] maxConcurrency: 1) values
   ///   // => #(10, 20)
   /// ```
-  parallelCollect: block :: Block(V, R) maxConcurrency: maxConcurrency :: Integer -> SortedMap(K, R) =>
+  parallelCollect: block :: Block(V, R)
+      maxConcurrency: maxConcurrency :: Integer -> SortedMap(K, R) =>
     self withValues: (self values parallelCollect: block maxConcurrency: maxConcurrency)
 
   /// A map with the receiver's keys and ordering, bound in key order to
@@ -423,9 +410,7 @@ typed Collection(V) subclass: SortedMap(K, V)
   /// ```
   min -> K =>
     @expect type
-    self isEmpty ifTrue: [
-      (Erlang beamtalk_collection) raiseEmpty: #SortedMap selector: #min
-    ]
+    self isEmpty ifTrue: [(Erlang beamtalk_collection) raiseEmpty: #SortedMap selector: #min]
     self tree minNode key
 
   /// Largest key. Raises `#empty_collection` when the map is empty.
@@ -436,9 +421,7 @@ typed Collection(V) subclass: SortedMap(K, V)
   /// ```
   max -> K =>
     @expect type
-    self isEmpty ifTrue: [
-      (Erlang beamtalk_collection) raiseEmpty: #SortedMap selector: #max
-    ]
+    self isEmpty ifTrue: [(Erlang beamtalk_collection) raiseEmpty: #SortedMap selector: #max]
     self tree maxNode key
 
   /// Value stored under the smallest key. Raises `#empty_collection` when
@@ -450,9 +433,7 @@ typed Collection(V) subclass: SortedMap(K, V)
   /// ```
   first -> V =>
     @expect type
-    self isEmpty ifTrue: [
-      (Erlang beamtalk_collection) raiseEmpty: #SortedMap selector: #first
-    ]
+    self isEmpty ifTrue: [(Erlang beamtalk_collection) raiseEmpty: #SortedMap selector: #first]
     self tree minNode val
 
   /// Value stored under the largest key. Raises `#empty_collection` when
@@ -464,9 +445,7 @@ typed Collection(V) subclass: SortedMap(K, V)
   /// ```
   last -> V =>
     @expect type
-    self isEmpty ifTrue: [
-      (Erlang beamtalk_collection) raiseEmpty: #SortedMap selector: #last
-    ]
+    self isEmpty ifTrue: [(Erlang beamtalk_collection) raiseEmpty: #SortedMap selector: #last]
     self tree maxNode val
 
   /// Smallest key, or `emptyBlock`'s value when the map is empty.
@@ -545,10 +524,7 @@ typed Collection(V) subclass: SortedMap(K, V)
   /// (SortedMap withAll: #(#(5, "e"))) floor: 1 ifAbsent: [#none]   // => #none
   /// ```
   floor: key :: K ifAbsent: absentBlock :: Block(Object) -> K | Object =>
-    found := self tree
-      floorNodeFor: key
-      using: self comparator
-      best: nil
+    found := self tree floorNodeFor: key using: self comparator best: nil
     found isNil ifTrue: [absentBlock value] ifFalse: [found key]
 
   /// Least key that sorts at or after `key`. Raises `#not_found` when every
@@ -578,10 +554,7 @@ typed Collection(V) subclass: SortedMap(K, V)
   /// (SortedMap withAll: #(#(1, "a"))) ceiling: 5 ifAbsent: [#none]   // => #none
   /// ```
   ceiling: key :: K ifAbsent: absentBlock :: Block(Object) -> K | Object =>
-    found := self tree
-      ceilingNodeFor: key
-      using: self comparator
-      best: nil
+    found := self tree ceilingNodeFor: key using: self comparator best: nil
     found isNil ifTrue: [absentBlock value] ifFalse: [found key]
 
   // === Range scans ===

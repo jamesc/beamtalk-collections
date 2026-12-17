@@ -144,17 +144,12 @@ typed Collection(E) subclass: PriorityQueue(E)
   /// b := PriorityQueue sortedBy: [:x :y | x >= y] labelled: #descending
   /// ((a add: 1) merge: (b add: 9)) peek     // => 9
   /// ```
-  class sortedBy: comparator :: Block(E, E, Boolean) labelled: label :: Object -> PriorityQueue(E) =>
-    label =:= #natural
-      ifTrue: [
-        self error: "PriorityQueue sortedBy:labelled: — #natural is reserved for the default ordering; choose another label"
-      ]
-    PriorityQueue new: #{
-      #root => nil,
-      #count => 0,
-      #comparator => comparator,
-      #ordering => label
-    }
+  class sortedBy: comparator :: Block(E, E, Boolean)
+      labelled: label :: Object -> PriorityQueue(E) =>
+    label =:= #natural ifTrue: [
+      self error: "PriorityQueue sortedBy:labelled: — #natural is reserved for the default ordering; choose another label"
+    ]
+    PriorityQueue new: #{#root => nil, #count => 0, #comparator => comparator, #ordering => label}
 
   /// Create a queue containing every element of `list`, in default order.
   ///
@@ -236,7 +231,9 @@ typed Collection(E) subclass: PriorityQueue(E)
   /// (((PriorityQueue new add: 4) add: 4) size)         // => 2
   /// ```
   add: element :: E -> PriorityQueue(E) =>
-    self withRoot: (self link: self.root with: (Tuple withAll: #(element, #()))) count: self.count + 1
+    self
+      withRoot: (self link: self.root with: (Tuple withAll: #(element, #())))
+      count: self.count + 1
 
   /// Return a new queue with every element of `elements` added. O(n).
   ///
@@ -263,10 +260,9 @@ typed Collection(E) subclass: PriorityQueue(E)
   /// (a merge: b) asSortedList                          // => #(1, 3, 5, 9)
   /// ```
   merge: other :: PriorityQueue(E) -> PriorityQueue(E) =>
-    (self.ordering =:= other ordering)
-      ifFalse: [
-        self error: "PriorityQueue>>merge: requires both queues to share an ordering token; see PriorityQueue class>>sortedBy:labelled:"
-      ]
+    (self.ordering =:= other ordering) ifFalse: [
+      self error: "PriorityQueue>>merge: requires both queues to share an ordering token; see PriorityQueue class>>sortedBy:labelled:"
+    ]
     self withRoot: (self link: self.root with: other rootNode) count: self.count + other size
 
   // === Removing ===
@@ -284,9 +280,7 @@ typed Collection(E) subclass: PriorityQueue(E)
   peek -> E =>
     @expect type
     self.root isNil
-      ifTrue: [
-        (Erlang beamtalk_collection) raiseEmpty: #PriorityQueue selector: #peek
-      ]
+      ifTrue: [(Erlang beamtalk_collection) raiseEmpty: #PriorityQueue selector: #peek]
       ifFalse: [
         {element, _children} := self.root
         element
@@ -324,9 +318,9 @@ typed Collection(E) subclass: PriorityQueue(E)
   /// ```
   removeMin -> PriorityQueue(E) =>
     @expect type
-    self.root isNil ifTrue: [
-      (Erlang beamtalk_collection) raiseEmpty: #PriorityQueue selector: #removeMin
-    ] ifFalse: [self popRoot]
+    self.root isNil
+      ifTrue: [(Erlang beamtalk_collection) raiseEmpty: #PriorityQueue selector: #removeMin]
+      ifFalse: [self popRoot]
 
   /// Remove the minimum, or answer the value of `emptyBlock` if empty.
   ///
@@ -384,9 +378,7 @@ typed Collection(E) subclass: PriorityQueue(E)
   /// (maxHeap collect: [:x | x * 10]) peek           // => 30
   /// ```
   collect: block :: Block(E, R) -> PriorityQueue(R) =>
-    self inject: self emptyLike into: [:heap :each |
-      heap add: (block value: each)
-    ]
+    self inject: self emptyLike into: [:heap :each | heap add: (block value: each)]
 
   /// Select the elements satisfying `block`, keeping this queue's ordering.
   ///
@@ -401,9 +393,9 @@ typed Collection(E) subclass: PriorityQueue(E)
   /// (maxHeap reject: [:x | x > 2]) asSortedList     // => #(2, 1)
   /// ```
   select: block :: Block(E, Boolean) -> PriorityQueue(E) =>
-    self inject: self emptyLike into: [:heap :each |
-      (block value: each) ifTrue: [heap add: each] ifFalse: [heap]
-    ]
+    self
+      inject: self emptyLike
+      into: [:heap :each | (block value: each) ifTrue: [heap add: each] ifFalse: [heap]]
 
   /// Drain the whole queue into a sorted `List`. O(n log n).
   ///
@@ -499,9 +491,7 @@ typed Collection(E) subclass: PriorityQueue(E)
   /// known to be the same length: those counts sum to the length, so `theirs`
   /// has no room for an element `mine` lacks.
   internal elements: mine :: List(E) matchElements: theirs :: List(E) -> Boolean =>
-    mine allSatisfy: [:each |
-      (mine count: [:x | x =:= each]) =:= (theirs count: [:x | x =:= each])
-    ]
+    mine allSatisfy: [:each | (mine count: [:x | x =:= each]) =:= (theirs count: [:x | x =:= each])]
 
   /// The raw pairing-heap root, so `merge:` can reach another queue's tree.
   internal rootNode -> Object => self.root
@@ -517,13 +507,12 @@ typed Collection(E) subclass: PriorityQueue(E)
 
   /// Build a sibling queue that keeps this one's comparator and ordering.
   internal withRoot: newRoot :: Object count: newCount :: Integer -> PriorityQueue(E) =>
-    PriorityQueue
-      new: #{
-        #root => newRoot,
-        #count => newCount,
-        #comparator => self.comparator,
-        #ordering => self.ordering
-      }
+    PriorityQueue new: #{
+      #root => newRoot,
+      #count => newCount,
+      #comparator => self.comparator,
+      #ordering => self.ordering
+    }
 
   /// Link two heap nodes into one, keeping the comparator-preferred root. O(1).
   internal link: a :: Object with: b :: Object -> Object =>
@@ -535,9 +524,9 @@ typed Collection(E) subclass: PriorityQueue(E)
           ifFalse: [
             {aElement, aChildren} := a
             {bElement, bChildren} := b
-            (self.comparator value: aElement value: bElement) ifTrue: [
-              Tuple withAll: #(aElement, (aChildren addFirst: b))
-            ] ifFalse: [Tuple withAll: #(bElement, (bChildren addFirst: a))]
+            (self.comparator value: aElement value: bElement)
+              ifTrue: [Tuple withAll: #(aElement, (aChildren addFirst: b))]
+              ifFalse: [Tuple withAll: #(bElement, (bChildren addFirst: a))]
           ]
       ]
 
@@ -546,9 +535,7 @@ typed Collection(E) subclass: PriorityQueue(E)
   /// left-to-right; `pairUp:acc:` returns those pairs reversed, so folding the
   /// result left-to-right here *is* the classic right-to-left second pass.
   internal mergePairs: nodes :: List(Object) -> Object =>
-    (self pairUp: nodes acc: #()) inject: nil into: [:acc :node |
-      self link: acc with: node
-    ]
+    (self pairUp: nodes acc: #()) inject: nil into: [:acc :node | self link: acc with: node]
 
   /// Tail-recursive first pass: link adjacent children, accumulating in
   /// reverse.
@@ -560,22 +547,23 @@ typed Collection(E) subclass: PriorityQueue(E)
         rest isEmpty
           ifTrue: [acc addFirst: nodes first]
           ifFalse: [
-            self pairUp: (rest drop: 1) acc: (acc addFirst: (self link: nodes first with: rest first))
+            self
+              pairUp: (rest drop: 1)
+              acc: (acc addFirst: (self link: nodes first with: rest first))
           ]
       ]
 
   /// Depth-first walk of the heap, applying `block` to each element.
   internal eachFrom: node :: Object do: block :: Block(E, Object) -> Nil =>
-    node isNil
-      ifFalse: [
-        {element, children} := node
-        block value: element
-        children do: [:child | self eachFrom: child do: block]
-      ]
+    node isNil ifFalse: [
+      {element, children} := node
+      block value: element
+      children do: [:child | self eachFrom: child do: block]
+    ]
     nil
 
   /// Tail-recursive drain used by `asSortedList`; `acc` builds up reversed.
   internal drainInto: acc :: List(E) -> List(E) =>
-    self isEmpty ifTrue: [
-      acc reversed
-    ] ifFalse: [self removeMin drainInto: (acc addFirst: self peek)]
+    self isEmpty
+      ifTrue: [acc reversed]
+      ifFalse: [self removeMin drainInto: (acc addFirst: self peek)]

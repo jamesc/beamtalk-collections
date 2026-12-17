@@ -69,9 +69,7 @@ TestCase subclass: ListZipperTest
     self should: [(ListZipper on: #(1, 2, 3)) left] raise: #index_out_of_bounds
 
   testRightAtEndRaises =>
-    self should: [
-      ((ListZipper on: #(1, 2, 3)) right right) right
-    ] raise: #index_out_of_bounds
+    self should: [((ListZipper on: #(1, 2, 3)) right right) right] raise: #index_out_of_bounds
 
   testLeftAtStartRaisesOnSingleElement =>
     self should: [(ListZipper on: #(1)) left] raise: #index_out_of_bounds

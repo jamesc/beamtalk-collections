@@ -125,12 +125,8 @@ TestCase subclass: EqualityTest
     self deny: (a equals: b)
 
   testPriorityQueueSharedLabelIsEqual =>
-    a := (PriorityQueue sortedBy: [:x :y |
-      x >= y
-    ] labelled: #descending) addAll: #(1, 2)
-    b := (PriorityQueue sortedBy: [:x :y |
-      x >= y
-    ] labelled: #descending) addAll: #(2, 1)
+    a := (PriorityQueue sortedBy: [:x :y | x >= y] labelled: #descending) addAll: #(1, 2)
+    b := (PriorityQueue sortedBy: [:x :y | x >= y] labelled: #descending) addAll: #(2, 1)
     self assert: (a equals: b)
 
   // Elements are compared as a multiset in Erlang term order rather than by
@@ -316,9 +312,7 @@ TestCase subclass: EqualityTest
 
   testSortedMapOrderingIsPartOfIdentity =>
     ascending := SortedMap withAll: #(#(1, "a"), #(2, "b"))
-    descending := SortedMap sortedBy: [:a :b |
-      a >= b
-    ] withAll: #(#(1, "a"), #(2, "b"))
+    descending := SortedMap sortedBy: [:a :b | a >= b] withAll: #(#(1, "a"), #(2, "b"))
     self deny: (ascending equals: descending)
     self deny: (descending equals: ascending)
 

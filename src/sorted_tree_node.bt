@@ -67,9 +67,7 @@ typed Value subclass: SortedTreeNode(K, V)
   /// SortedTreeNode new depth   // => 0
   /// ```
   depth -> Integer =>
-    self isEmptyNode ifTrue: [
-      0
-    ] ifFalse: [1 + (self.left depth max: self.right depth)]
+    self isEmptyNode ifTrue: [0] ifFalse: [1 + (self.left depth max: self.right depth)]
 
   /// Build a node from a key, a value and two already-balanced subtrees,
   /// computing `weight` from the children.
@@ -79,15 +77,17 @@ typed Value subclass: SortedTreeNode(K, V)
   /// e := SortedTreeNode new
   /// (e nodeWithKey: 1 val: "a" left: e right: e) weight   // => 1
   /// ```
-  nodeWithKey: k :: K val: v :: V left: l :: SortedTreeNode(K, V) | Nil right: r :: SortedTreeNode(K, V) | Nil -> SortedTreeNode(K, V) | Nil =>
-    SortedTreeNode
-      new: #{
-        #key => k,
-        #val => v,
-        #left => l,
-        #right => r,
-        #weight => 1 + l weight + r weight
-      }
+  nodeWithKey: k :: K
+      val: v :: V
+      left: l :: SortedTreeNode(K, V) | Nil
+      right: r :: SortedTreeNode(K, V) | Nil -> SortedTreeNode(K, V) | Nil =>
+    SortedTreeNode new: #{
+      #key => k,
+      #val => v,
+      #left => l,
+      #right => r,
+      #weight => 1 + l weight + r weight
+    }
 
   // === Balancing ===
 
@@ -99,42 +99,21 @@ typed Value subclass: SortedTreeNode(K, V)
   /// e := SortedTreeNode new
   /// (e balancedKey: 1 val: "a" left: e right: e) weight   // => 1
   /// ```
-  balancedKey: k :: K val: v :: V left: l :: SortedTreeNode(K, V) | Nil right: r :: SortedTreeNode(K, V) | Nil -> SortedTreeNode(K, V) | Nil =>
+  balancedKey: k :: K
+      val: v :: V
+      left: l :: SortedTreeNode(K, V) | Nil
+      right: r :: SortedTreeNode(K, V) | Nil -> SortedTreeNode(K, V) | Nil =>
     ln := l weight
     rn := r weight
     (ln + rn) <= 1
-      ifTrue: [
-        self
-          nodeWithKey: k
-          val: v
-          left: l
-          right: r
-      ]
+      ifTrue: [self nodeWithKey: k val: v left: l right: r]
       ifFalse: [
         rn > (3 * ln)
-          ifTrue: [
-            self
-              rotateLeftKey: k
-              val: v
-              left: l
-              right: r
-          ]
+          ifTrue: [self rotateLeftKey: k val: v left: l right: r]
           ifFalse: [
             ln > (3 * rn)
-              ifTrue: [
-                self
-                  rotateRightKey: k
-                  val: v
-                  left: l
-                  right: r
-              ]
-              ifFalse: [
-                self
-                  nodeWithKey: k
-                  val: v
-                  left: l
-                  right: r
-              ]
+              ifTrue: [self rotateRightKey: k val: v left: l right: r]
+              ifFalse: [self nodeWithKey: k val: v left: l right: r]
           ]
       ]
 
@@ -146,7 +125,10 @@ typed Value subclass: SortedTreeNode(K, V)
   /// // Reached only from `balancedKey:val:left:right:`, when the right
   /// // subtree outweighs the left by more than delta.
   /// ```
-  rotateLeftKey: k :: K val: v :: V left: l :: SortedTreeNode(K, V) | Nil right: r :: SortedTreeNode(K, V) | Nil -> SortedTreeNode(K, V) | Nil =>
+  rotateLeftKey: k :: K
+      val: v :: V
+      left: l :: SortedTreeNode(K, V) | Nil
+      right: r :: SortedTreeNode(K, V) | Nil -> SortedTreeNode(K, V) | Nil =>
     rl := r left
     rr := r right
     rl weight < (2 * rr weight)
@@ -154,27 +136,15 @@ typed Value subclass: SortedTreeNode(K, V)
         self
           nodeWithKey: r key
           val: r val
-          left: (self
-            nodeWithKey: k
-            val: v
-            left: l
-            right: rl)
+          left: (self nodeWithKey: k val: v left: l right: rl)
           right: rr
       ]
       ifFalse: [
         self
           nodeWithKey: rl key
           val: rl val
-          left: (self
-            nodeWithKey: k
-            val: v
-            left: l
-            right: rl left)
-          right: (self
-            nodeWithKey: r key
-            val: r val
-            left: rl right
-            right: rr)
+          left: (self nodeWithKey: k val: v left: l right: rl left)
+          right: (self nodeWithKey: r key val: r val left: rl right right: rr)
       ]
 
   /// Rotate a left-heavy node rightwards, single or double depending on the
@@ -185,7 +155,10 @@ typed Value subclass: SortedTreeNode(K, V)
   /// // Reached only from `balancedKey:val:left:right:`, when the left
   /// // subtree outweighs the right by more than delta.
   /// ```
-  rotateRightKey: k :: K val: v :: V left: l :: SortedTreeNode(K, V) | Nil right: r :: SortedTreeNode(K, V) | Nil -> SortedTreeNode(K, V) | Nil =>
+  rotateRightKey: k :: K
+      val: v :: V
+      left: l :: SortedTreeNode(K, V) | Nil
+      right: r :: SortedTreeNode(K, V) | Nil -> SortedTreeNode(K, V) | Nil =>
     ll := l left
     lr := l right
     lr weight < (2 * ll weight)
@@ -194,26 +167,14 @@ typed Value subclass: SortedTreeNode(K, V)
           nodeWithKey: l key
           val: l val
           left: ll
-          right: (self
-            nodeWithKey: k
-            val: v
-            left: lr
-            right: r)
+          right: (self nodeWithKey: k val: v left: lr right: r)
       ]
       ifFalse: [
         self
           nodeWithKey: lr key
           val: lr val
-          left: (self
-            nodeWithKey: l key
-            val: l val
-            left: ll
-            right: lr left)
-          right: (self
-            nodeWithKey: k
-            val: v
-            left: lr right
-            right: r)
+          left: (self nodeWithKey: l key val: l val left: ll right: lr left)
+          right: (self nodeWithKey: k val: v left: lr right right: r)
       ]
 
   // === Comparison ===
@@ -227,9 +188,7 @@ typed Value subclass: SortedTreeNode(K, V)
   /// SortedTreeNode new compareKey: 2 to: 2 using: [:a :b | a <= b]   // => 0
   /// ```
   compareKey: a :: K to: b :: K using: cmp :: Block(K, K, Boolean) -> Integer =>
-    (cmp value: a value: b) ifTrue: [
-      (cmp value: b value: a) ifTrue: [0] ifFalse: [-1]
-    ] ifFalse: [1]
+    (cmp value: a value: b) ifTrue: [(cmp value: b value: a) ifTrue: [0] ifFalse: [-1]] ifFalse: [1]
 
   // === Lookup ===
 
@@ -240,30 +199,19 @@ typed Value subclass: SortedTreeNode(K, V)
   /// ```beamtalk
   /// SortedTreeNode new at: 1 using: [:a :b | a <= b] ifAbsent: [#none]   // => #none
   /// ```
-  at: k :: K using: cmp :: Block(K, K, Boolean) ifAbsent: absentBlock :: Block(Object) -> V | Object =>
+  at: k :: K
+      using: cmp :: Block(K, K, Boolean)
+      ifAbsent: absentBlock :: Block(Object) -> V | Object =>
     self isEmptyNode
       ifTrue: [absentBlock value]
       ifFalse: [
-        c := self
-          compareKey: k
-          to: self.key
-          using: cmp
+        c := self compareKey: k to: self.key using: cmp
         c =:= 0
           ifTrue: [self.val]
           ifFalse: [
             c < 0
-              ifTrue: [
-                self.left
-                  at: k
-                  using: cmp
-                  ifAbsent: absentBlock
-              ]
-              ifFalse: [
-                self.right
-                  at: k
-                  using: cmp
-                  ifAbsent: absentBlock
-              ]
+              ifTrue: [self.left at: k using: cmp ifAbsent: absentBlock]
+              ifFalse: [self.right at: k using: cmp ifAbsent: absentBlock]
           ]
       ]
 
@@ -277,16 +225,13 @@ typed Value subclass: SortedTreeNode(K, V)
     self isEmptyNode
       ifTrue: [false]
       ifFalse: [
-        c := self
-          compareKey: k
-          to: self.key
-          using: cmp
+        c := self compareKey: k to: self.key using: cmp
         c =:= 0
           ifTrue: [true]
           ifFalse: [
-            c < 0 ifTrue: [
-              self.left containsKey: k using: cmp
-            ] ifFalse: [self.right containsKey: k using: cmp]
+            c < 0
+              ifTrue: [self.left containsKey: k using: cmp]
+              ifFalse: [self.right containsKey: k using: cmp]
           ]
       ]
 
@@ -316,26 +261,15 @@ typed Value subclass: SortedTreeNode(K, V)
   /// ```beamtalk
   /// SortedTreeNode new floorNodeFor: 1 using: [:a :b | a <= b] best: nil   // => nil
   /// ```
-  floorNodeFor: k :: K using: cmp :: Block(K, K, Boolean) best: best :: SortedTreeNode(K, V) | Nil -> SortedTreeNode(K, V) | Nil =>
+  floorNodeFor: k :: K
+      using: cmp :: Block(K, K, Boolean)
+      best: best :: SortedTreeNode(K, V) | Nil -> SortedTreeNode(K, V) | Nil =>
     self isEmptyNode
       ifTrue: [best]
       ifFalse: [
-        (self
-          compareKey: self.key
-          to: k
-          using: cmp) <= 0
-          ifTrue: [
-            self.right
-              floorNodeFor: k
-              using: cmp
-              best: self
-          ]
-          ifFalse: [
-            self.left
-              floorNodeFor: k
-              using: cmp
-              best: best
-          ]
+        (self compareKey: self.key to: k using: cmp) <= 0
+          ifTrue: [self.right floorNodeFor: k using: cmp best: self]
+          ifFalse: [self.left floorNodeFor: k using: cmp best: best]
       ]
 
   /// Node holding the least key that sorts at or after `k`, or `best` when
@@ -345,26 +279,15 @@ typed Value subclass: SortedTreeNode(K, V)
   /// ```beamtalk
   /// SortedTreeNode new ceilingNodeFor: 1 using: [:a :b | a <= b] best: nil   // => nil
   /// ```
-  ceilingNodeFor: k :: K using: cmp :: Block(K, K, Boolean) best: best :: SortedTreeNode(K, V) | Nil -> SortedTreeNode(K, V) | Nil =>
+  ceilingNodeFor: k :: K
+      using: cmp :: Block(K, K, Boolean)
+      best: best :: SortedTreeNode(K, V) | Nil -> SortedTreeNode(K, V) | Nil =>
     self isEmptyNode
       ifTrue: [best]
       ifFalse: [
-        (self
-          compareKey: self.key
-          to: k
-          using: cmp) >= 0
-          ifTrue: [
-            self.left
-              ceilingNodeFor: k
-              using: cmp
-              best: self
-          ]
-          ifFalse: [
-            self.right
-              ceilingNodeFor: k
-              using: cmp
-              best: best
-          ]
+        (self compareKey: self.key to: k using: cmp) >= 0
+          ifTrue: [self.left ceilingNodeFor: k using: cmp best: self]
+          ifFalse: [self.right ceilingNodeFor: k using: cmp best: best]
       ]
 
   // === Update ===
@@ -377,36 +300,18 @@ typed Value subclass: SortedTreeNode(K, V)
   /// ```
   insert: k :: K val: v :: V using: cmp :: Block(K, K, Boolean) -> SortedTreeNode(K, V) | Nil =>
     self isEmptyNode
-      ifTrue: [
-        self
-          nodeWithKey: k
-          val: v
-          left: self
-          right: self
-      ]
+      ifTrue: [self nodeWithKey: k val: v left: self right: self]
       ifFalse: [
-        c := self
-          compareKey: k
-          to: self.key
-          using: cmp
+        c := self compareKey: k to: self.key using: cmp
         c =:= 0
-          ifTrue: [
-            self
-              nodeWithKey: k
-              val: v
-              left: self.left
-              right: self.right
-          ]
+          ifTrue: [self nodeWithKey: k val: v left: self.left right: self.right]
           ifFalse: [
             c < 0
               ifTrue: [
                 self
                   balancedKey: self.key
                   val: self.val
-                  left: (self.left
-                    insert: k
-                    val: v
-                    using: cmp)
+                  left: (self.left insert: k val: v using: cmp)
                   right: self.right
               ]
               ifFalse: [
@@ -414,10 +319,7 @@ typed Value subclass: SortedTreeNode(K, V)
                   balancedKey: self.key
                   val: self.val
                   left: self.left
-                  right: (self.right
-                    insert: k
-                    val: v
-                    using: cmp)
+                  right: (self.right insert: k val: v using: cmp)
               ]
           ]
       ]
@@ -433,11 +335,7 @@ typed Value subclass: SortedTreeNode(K, V)
     self.left isEmptyNode
       ifTrue: [self.right]
       ifFalse: [
-        self
-          balancedKey: self.key
-          val: self.val
-          left: self.left deleteMin
-          right: self.right
+        self balancedKey: self.key val: self.val left: self.left deleteMin right: self.right
       ]
 
   /// The receiver's two subtrees joined into one balanced tree — the shape
@@ -473,10 +371,7 @@ typed Value subclass: SortedTreeNode(K, V)
     self isEmptyNode
       ifTrue: [self]
       ifFalse: [
-        c := self
-          compareKey: k
-          to: self.key
-          using: cmp
+        c := self compareKey: k to: self.key using: cmp
         c =:= 0
           ifTrue: [self glued]
           ifFalse: [
@@ -512,10 +407,7 @@ typed Value subclass: SortedTreeNode(K, V)
       ifTrue: [acc]
       ifFalse: [
         leftAcc := self.left foldAcc: acc block: block
-        nodeAcc := block
-          value: leftAcc
-          value: self.key
-          value: self.val
+        nodeAcc := block value: leftAcc value: self.key value: self.val
         self.right foldAcc: nodeAcc block: block
       ]
 
@@ -528,44 +420,23 @@ typed Value subclass: SortedTreeNode(K, V)
   /// SortedTreeNode new foldRangeFrom: 1 to: 9 using: [:a :b | a <= b] acc: 0 block: [:acc :k :_v | acc + k]
   ///   // => 0
   /// ```
-  foldRangeFrom: lo :: K to: hi :: K using: cmp :: Block(K, K, Boolean) acc: acc :: A block: block :: Block(A, K, V, A) -> A =>
+  foldRangeFrom: lo :: K
+      to: hi :: K
+      using: cmp :: Block(K, K, Boolean)
+      acc: acc :: A
+      block: block :: Block(A, K, V, A) -> A =>
     self isEmptyNode
       ifTrue: [acc]
       ifFalse: [
-        aboveLo := (self
-          compareKey: self.key
-          to: lo
-          using: cmp) >= 0
-        belowHi := (self
-          compareKey: self.key
-          to: hi
-          using: cmp) <= 0
+        aboveLo := (self compareKey: self.key to: lo using: cmp) >= 0
+        belowHi := (self compareKey: self.key to: hi using: cmp) <= 0
         leftAcc := aboveLo
-          ifTrue: [
-            self.left
-              foldRangeFrom: lo
-              to: hi
-              using: cmp
-              acc: acc
-              block: block
-          ]
+          ifTrue: [self.left foldRangeFrom: lo to: hi using: cmp acc: acc block: block]
           ifFalse: [acc]
         nodeAcc := (aboveLo and: [belowHi])
-          ifTrue: [
-            block
-              value: leftAcc
-              value: self.key
-              value: self.val
-          ]
+          ifTrue: [block value: leftAcc value: self.key value: self.val]
           ifFalse: [leftAcc]
         belowHi
-          ifTrue: [
-            self.right
-              foldRangeFrom: lo
-              to: hi
-              using: cmp
-              acc: nodeAcc
-              block: block
-          ]
+          ifTrue: [self.right foldRangeFrom: lo to: hi using: cmp acc: nodeAcc block: block]
           ifFalse: [nodeAcc]
       ]
