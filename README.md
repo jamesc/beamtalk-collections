@@ -251,7 +251,7 @@ m floor: 2                        // => 1
 | Ends | `min`, `max`, `first`, `last` |
 | Nearest neighbours | `floor:`, `floor:ifAbsent:`, `ceiling:`, `ceiling:ifAbsent:` |
 | Range scans | `from:to:`, `from:to:do:` |
-| Conversions | `asDictionary`, `asList`, `asSortedMap` |
+| Conversions | `asDictionary`, `asList`, `asSortedMap`, `asJson` (an object, so `Json generate:` keeps the keys) |
 | Equality | `equals:` — see [Equality](#equality). Not `=:=` |
 
 `min` and `max` answer *keys* — the ordered dimension of a map — while `first` and `last` answer the

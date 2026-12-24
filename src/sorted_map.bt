@@ -602,6 +602,19 @@ typed Collection(V) subclass: SortedMap(K, V)
   asDictionary -> Dictionary(K, V) =>
     self tree foldAcc: #{} block: [:acc :k :v | acc at: k put: v]
 
+  /// What `Json generate:` writes for this map: an object, as for a core
+  /// `Dictionary` with the same bindings.
+  ///
+  /// Overrides `Collection>>asJson`, which writes the elements as an array and
+  /// would lose the keys. The members of a JSON object have no order, so the
+  /// map's key order is not kept; write `keys` as well where a reader needs it.
+  ///
+  /// ## Examples
+  /// ```beamtalk
+  /// Json generate: (SortedMap withAll: #{"a" => 1})   // => "\{""a"":1}"
+  /// ```
+  asJson -> Object => self asDictionary
+
   /// A `SortedMap` is already a `SortedMap`.
   asSortedMap -> SortedMap(K, V) => self
 
