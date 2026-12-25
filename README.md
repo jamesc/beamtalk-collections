@@ -458,7 +458,7 @@ beamtalk deps add collections
 or pin an exact version:
 
 ```bash
-beamtalk deps add collections --version 0.1.0
+beamtalk deps add collections --version 0.1.6
 ```
 
 Before a version is published, or to track an unreleased commit, add it as a git dependency instead:
